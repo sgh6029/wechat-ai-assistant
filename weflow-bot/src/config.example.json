@@ -1,0 +1,20 @@
+{
+  "_说明": "把本文件改名为 config.json 即开启便携模式：配置/日志/归档都会放在这个目录里。",
+  "listen": true,
+  "dry_run": true,
+  "system_prompt": "你是微信聊天助手。请用简短、自然、口语化的中文回复，不超过 50 字，不要加表情符号。",
+  "weflow": { "base_url": "http://127.0.0.1:5031", "access_token": "" },
+  "ai": {
+    "provider": "deepseek",
+    "type": "openai",
+    "base_url": "https://api.deepseek.com",
+    "api_key": "",
+    "model": "deepseek-flash",
+    "native_search": true,
+    "thinking": "auto"
+  },
+  "send": { "enabled": false, "wechat_exe": "Weixin.exe" },
+  "filter": { "drop_self": true, "drop_other_emoji": true, "mode": "off", "list": [] },
+  "reply": { "strip_emoji": true, "at_person": true, "tidy_punct": true },
+  "archive": { "enabled": true, "interval_minutes": 30, "scope": "all", "limit_per_session": 200 }
+}
