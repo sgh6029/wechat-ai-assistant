@@ -28,8 +28,8 @@ $work = Join-Path $OutDir 'asar-work'
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 npx --yes @electron/asar extract $asar $work
 $main = Join-Path $work 'dist-electron\main-CYwVc7t8.js'
-node (Join-Path $here 'patch-detect.js') $main
-node (Join-Path $here 'patch-asar-file.js') $asar $asar $main 'dist-electron/main-CYwVc7t8.js'
+node (Join-Path $here 'tools\patch-detect.js') $main
+node (Join-Path $here 'tools\patch-asar-file.js') $asar $asar $main 'dist-electron/main-CYwVc7t8.js'
 
 Write-Host "[4/5] 写打包工程 package.json..."
 $pkg = @{

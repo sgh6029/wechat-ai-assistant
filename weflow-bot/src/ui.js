@@ -1393,6 +1393,8 @@
 
         </div>
 
+        ${renderContextCard()}
+
       </div>
 
       <div class="wfai-2col">
@@ -1675,7 +1677,7 @@ function renderContextCard() {
 
   const max = Number(cx.max_tokens) || 200000;
 
-  const preset = max === 200000 ? '200000' : max === 500000 ? '500000' : max === 1048576 ? '1048576' : 'custom';
+  const preset = max === 128000 ? '128000' : max === 256000 ? '256000' : max === 512000 ? '512000' : max === 1048576 ? '1048576' : 'custom';
 
   const list = (uiState.contexts || []);
 
@@ -1697,9 +1699,11 @@ function renderContextCard() {
 
         <select class="wfai-sel" id="cx-preset" style="max-width:170px;flex:1">
 
-          <option value="200000" ${preset === '200000' ? 'selected' : ''}>200K</option>
+          <option value="128000" ${preset === '128000' ? 'selected' : ''}>128K</option>
 
-          <option value="500000" ${preset === '500000' ? 'selected' : ''}>500K</option>
+          <option value="256000" ${preset === '256000' ? 'selected' : ''}>256K</option>
+
+          <option value="512000" ${preset === '512000' ? 'selected' : ''}>512K</option>
 
           <option value="1048576" ${preset === '1048576' ? 'selected' : ''}>1M</option>
 
@@ -2241,8 +2245,6 @@ function renderGroupCards() {
       ${renderArchiveCard()}
 
     ${renderScheduleCard()}
-
-    ${renderContextCard()}
 
     ${renderWebCard()}
 
@@ -3874,6 +3876,21 @@ function renderGroupCards() {
 
     });
 
+    on('#cfg-ai-provider', 'change', () => {
+      const p = (els.page.querySelector('#cfg-ai-provider') || {}).value || 'custom';
+      const PRESET = {
+        deepseek: { base_url: 'https://api.deepseek.com', model: 'deepseek-flash' },
+        dashscope: { base_url: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
+        openai: { base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+        ollama: { base_url: 'http://127.0.0.1:11434/v1', model: 'qwen3:8b' },
+      };
+      const pr = PRESET[p];
+      if (!pr) return;
+      const b = els.page.querySelector('#cfg-ai-base'); const m = els.page.querySelector('#cfg-ai-model');
+      if (b) b.value = pr.base_url;
+      if (m && !m.value) m.value = pr.model;
+      toast('已自动填入 ' + p + ' 的 URL，记得保存');
+    });
     on('#cfg-ai-apply', 'click', async () => {
 
       const p = (els.page.querySelector('#cfg-ai-provider') || {}).value || 'custom';

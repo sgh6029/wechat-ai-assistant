@@ -717,7 +717,7 @@ async function aiVision(systemPrompt, history, userText, images, sessionIdHint) 
   try { S.lastReq = { at: Date.now(), url, model: ai.model, temperature: ai.temperature, messages: [{ role: 'system', len: String(systemPrompt || '').length, content: String(systemPrompt || '').slice(0, 12000) }].concat(messages.slice(1).map((m) => ({ role: m.role, len: String(m.content || '').length, content: String(m.content || '').slice(0, 12000) }))) }; } catch (_) {}
   // 视觉回答也要尊重思考设置，并给足输出预算：
   // 原来 max_tokens 写死 800，思考强度开 high 时推理把预算吃光，正文只剩一两个字。
-  const visBody = { model: v.model, messages, max_tokens: Math.max(2048, Number(v.max_tokens) || 4096), temperature: 0.7, stream: false };
+  const visBody = { model: v.model, messages, max_tokens: (Number(v.max_tokens) > 0 ? Number(v.max_tokens) : undefined), temperature: 0.7, stream: false };
   // 视觉是"看图说话"，思考模式会把输出预算吃光（正文变空→只回一两个字），
   // 而且不少模型的思考模式与图片输入不兼容。所以视觉子调用默认关思考，
   // 独立于聊天的思考强度；如需视觉也思考，可设 vision.thinking='on'。
@@ -1133,7 +1133,7 @@ async function aiReply(systemPrompt, history, userText, sessionIdHint) {
   const messages = [{ role: 'system', content: systemPrompt }];
   for (const h of history) messages.push({ role: h.role, content: h.content });
   messages.push({ role: 'user', content: userText });
-  const reqBody = { model: ai.model, messages, temperature: ai.temperature, max_tokens: 512, stream: false };
+  const reqBody = { model: ai.model, messages, temperature: ai.temperature, max_tokens: (Number(ai.max_tokens) > 0 ? Number(ai.max_tokens) : undefined), stream: false };
   // 记录真正的请求体（排查"提示词没生效/内置提示混进来"用）
   try {
     S.lastReq = {
@@ -2669,7 +2669,7 @@ async function resolveMemberName(chatroomId, sender) {
 }
 
 // 私聊不要 @ 人、也不要点名开头（很冒犯）。这是一道后处理硬规则，
-// 不改提示词——模型偶尔写出「@对方昵称」或「对方昵称，」也不会发出去。
+// 不改提示词——模型偶尔写出「@小尚同学」或「小尚同学，」也不会发出去。
 function stripPrivateVocative(text, contact) {
   let s = String(text || "");
   if (!s) return s;
@@ -3553,9 +3553,13 @@ ${atLine}
   if (reply) {
     reply = sanitizeReply(reply);
     const limit = isGroup
-      ? Math.max(20, Number(S.cfg.reply && S.cfg.reply.max_chars_group) || 160)
-      : Math.max(10, Number(S.cfg.max_reply_chars) || 120);
-    if (reply.length > limit) reply = reply.slice(0, limit);
+      ? Math.max(200, Number(S.cfg.reply && S.cfg.reply.max_chars_group) || 100000)
+      : Math.max(200, Number(S.cfg.max_reply_chars) || 100000);
+    if (reply.length > limit) {
+      const head = reply.slice(0, limit);
+      const m = head.match(new RegExp("[\\s\\S]*[。！？!?\\n]"));
+      reply = (m && m[0].length >= limit * 0.5) ? m[0] : head;
+    }
   }
 
   // 4) 群里点名回应，避免别人以为在跟自己说话
