@@ -2669,7 +2669,7 @@ async function resolveMemberName(chatroomId, sender) {
 }
 
 // 私聊不要 @ 人、也不要点名开头（很冒犯）。这是一道后处理硬规则，
-// 不改提示词——模型偶尔写出「@小尚同学」或「小尚同学，」也不会发出去。
+// 不改提示词——模型偶尔写出「@对方昵称」或「对方昵称，」也不会发出去。
 function stripPrivateVocative(text, contact) {
   let s = String(text || "");
   if (!s) return s;
