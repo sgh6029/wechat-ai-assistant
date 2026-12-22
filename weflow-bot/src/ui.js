@@ -2484,7 +2484,7 @@ function renderGroupCards() {
 
       filter: { drop_self: cur.filter.drop_self !== false },
 
-      context: {
+      context: (els.page.querySelector('#cx-max') ? {
 
         enabled: cur.context.enabled !== false,
 
@@ -2498,7 +2498,7 @@ function renderGroupCards() {
 
         archive_compressed: cur.context.archive_compressed !== false,
 
-      },
+      } : cur.context),
 
       web: {
 
@@ -3133,6 +3133,30 @@ function renderGroupCards() {
       },
 
       send: { enabled: uiState.cfg.send.enabled, delay_ms: n('#cfg-wx-delay', 350), search_down: n('#cfg-wx-down', 0), wechat_exe: v('#cfg-wx-exe').trim() },
+
+      context: (function () {
+
+        const cur = uiState.cfg.context || {};
+
+        if (!els.page.querySelector('#cx-max')) return cur;
+
+        return {
+
+          enabled: cur.enabled !== false,
+
+          max_tokens: Math.max(8000, n('#cx-max', 200000)),
+
+          compress_at: Math.max(0.3, Math.min(0.95, n('#cx-at', 75) / 100)),
+
+          keep_recent: Math.max(2, n('#cx-keep', 20)),
+
+          summary_max_chars: Math.max(120, n('#cx-sum', 700)),
+
+          archive_compressed: cur.archive_compressed !== false,
+
+        };
+
+      })(),
 
     };
 
