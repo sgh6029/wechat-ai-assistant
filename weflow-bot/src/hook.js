@@ -4246,7 +4246,7 @@ async function pollTick() {
   try {
     const ses = await wfGet('/api/v1/sessions?limit=1000');
     for (const s of (ses.sessions || [])) cacheSessionName(s.username, s.displayName, s.remark, s.nickname);
-    const list = (ses.sessions || []).filter((s) => Number(s.lastTimestamp || 0) > (S.poll.cursors[s.username] || S.poll.bootTs));
+    const list = (ses.sessions || []).filter((s) => { const cur = S.poll.cursors[s.username]; if (cur === undefined) return true; return Number(s.lastTimestamp || 0) > cur; });
     S.poll.scanned = list.length;
     if (!list.length) { S.poll.lastRun = Date.now(); return; }
     let found = 0;
@@ -4277,7 +4277,7 @@ async function pollTick() {
             });
           } catch (e) { log('warn', '轮询处理失败: ' + e.message); }
         }
-        if (maxTs > cur) S.poll.cursors[s.username] = maxTs;
+        S.poll.cursors[s.username] = Math.max(maxTs, cur);
       } catch (e) { S.poll.errors++; }
     }
     if (found) log('info', `轮询兜底：扫描 ${list.length} 个会话，补到 ${found} 条推送可能漏掉的消息`);
